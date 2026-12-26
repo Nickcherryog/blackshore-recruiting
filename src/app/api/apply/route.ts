@@ -1,3 +1,4 @@
+import { notifyApplicantCreated } from "@/lib/applicant-webhook";
 import { insertApplication } from "@/lib/applications";
 import { recordApplyAttempt, tooManyApplyAttempts } from "@/lib/auth";
 import { clientIp, json, readJsonBody } from "@/lib/request";
@@ -39,7 +40,12 @@ export async function POST(request: Request) {
       parsed.data.referrer = headerReferrer.slice(0, 300);
     }
 
-    await insertApplication(parsed.data);
+    const saved = await insertApplication(parsed.data);
+    await notifyApplicantCreated({
+      ...parsed.data,
+      id: saved.id,
+      submittedAt: saved.createdAt,
+    });
     return json({ ok: true }, 201);
   } catch {
     return json({ error: "Could not save the application. Try again." }, 500);

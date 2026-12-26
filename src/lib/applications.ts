@@ -26,15 +26,17 @@ export type ApplicationRow = {
   landing_query: string | null;
 };
 
-export async function insertApplication(data: ApplyInput): Promise<string> {
-  const rows = await sql<{ id: string }>(
+export async function insertApplication(
+  data: ApplyInput,
+): Promise<{ id: string; createdAt: string }> {
+  const rows = await sql<{ id: string; created_at: string | Date }>(
     `insert into applications (
       full_name, phone, email, social_handle, background, license_status, why_join,
       src, utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer, landing_query
     ) values (
       $1, $2, $3, $4, $5, $6, $7,
       $8, $9, $10, $11, $12, $13, $14, $15
-    ) returning id`,
+    ) returning id, created_at`,
     [
       data.fullName,
       data.phone,
@@ -53,7 +55,7 @@ export async function insertApplication(data: ApplyInput): Promise<string> {
       data.landingQuery,
     ],
   );
-  return rows[0].id;
+  return { id: rows[0].id, createdAt: toIso(rows[0].created_at) };
 }
 
 export async function listApplications(filters: {

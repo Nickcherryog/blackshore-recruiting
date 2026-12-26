@@ -5,7 +5,7 @@ Public recruiting landing page and applicant tracker for Blackshore Financial L.
 ## What it does
 
 - `/` is a public landing page with a short application form. Visitors do not sign in.
-- `POST /api/apply` stores applications in Postgres (PGlite locally).
+- `POST /api/apply` stores applications in Postgres (PGlite locally). After a real submission is saved, the app can POST an instant webhook alert.
 - `/admin` is the applicant pipeline: search, filter, status, notes, and CSV export. It stays locked until the admin access token is entered.
 
 ## Tracking links
@@ -30,3 +30,8 @@ The landing page is at [http://localhost:3000](http://localhost:3000). Local adm
 ## Production
 
 The published app uses Postgres via `DATABASE_URL`. Admin access uses the `RECRUITING_ADMIN_TOKEN` secret. `/admin` and every applicant read/update/export API reject unauthenticated requests.
+
+Instant applicant alerts use two environment variables:
+
+- `APPLICANT_WEBHOOK_SECRET` is required to enable instant alerts. When it is set, each successful non-honeypot application POSTs JSON to the webhook with `Authorization: Bearer <secret>` and `X-Webhook-Event: application.created`. A webhook failure is logged and does not change the applicant's 201 response.
+- `APPLICANT_WEBHOOK_URL` is an optional override for the webhook destination. If it is unset, alerts go to the default Cursor automation webhook.
